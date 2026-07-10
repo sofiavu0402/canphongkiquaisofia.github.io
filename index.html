@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đừng để nến tắt...</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #050505;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+            cursor: pointer;
+        }
+
+        /* Lớp phủ bóng tối bao trùm */
+        #darkness-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0);
+            z-index: 10;
+            pointer-events: none;
+            transition: background-color 15s linear; /* Nến tắt dần trong 15 giây */
+        }
+
+        /* Khung chứa ngọn nến */
+        .candle-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+        }
+
+        /* Thân nến */
+        .candle-body {
+            width: 35px;
+            height: 150px;
+            background: linear-gradient(to right, #e6b800, #ffcc00, #b38f00);
+            border-radius: 4px;
+            box-shadow: inset -5px 0 10px rgba(0,0,0,0.3);
+        }
+
+        /* Bấc nến */
+        .wick {
+            width: 4px;
+            height: 15px;
+            background-color: #222;
+        }
+
+        /* Ngọn lửa bập bùng */
+        .flame {
+            width: 24px;
+            height: 40px;
+            background: radial-gradient(ellipse at bottom, #ffcc00 30%, #ff6600 60%, #ff3300 100%);
+            border-bottom-left-radius: 50% 30%;
+            border-bottom-right-radius: 50% 30%;
+            border-top-left-radius: 50% 70%;
+            border-top-right-radius: 50% 70%;
+            filter: drop-shadow(0 0 20px #ffaa00);
+            animation: flicker 0.1s infinite alternate;
+            transform-origin: bottom center;
+            transition: transform 15s linear, opacity 15s linear;
+        }
+
+        /* Hiệu ứng bập bùng tự nhiên của lửa */
+        @keyframes flicker {
+            0% { transform: scaleX(1) rotate(-2deg); }
+            100% { transform: scaleX(1.1) rotate(2deg); }
+        }
+
+        /* Dòng chữ gợi ý đầu game */
+        #hint {
+            position: absolute;
+            bottom: 15%;
+            color: #555;
+            font-size: 18px;
+            text-shadow: 0 0 5px black;
+            text-align: center;
+            width: 100%;
+            transition: opacity 1s;
+        }
+
+        /* Màn hình JUMPSCARE hung thủ */
+        #jumpscare {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black;
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Ảnh ma quái giật liên tục */
+        #jumpscare-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: shake 0.05s infinite alternate;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(5px, 5px) scale(1.1); filter: invert(0); }
+            100% { transform: translate(-5px, -5px) scale(1.15); filter: invert(0.2) sepia(1) saturate(5) hue-rotate(-50deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="darkness-overlay"></div>
+
+    <div class="candle-container">
+        <div id="candle-flame" class="flame"></div>
+        <div class="wick"></div>
+        <div class="candle-body"></div>
+    </div>
+
+    <div id="hint">Click bất kỳ đâu để bắt đầu nghi lễ...</div>
+
+    <div id="jumpscare">
+        <!-- Thay link ảnh ma của bạn vào đây nếu muốn -->
+        <img id="jumpscare-img" src="https://unsplash.com" alt="SCREAM">
+    </div>
+
+    <!-- Âm thanh ghê rợn -->
+    <audio id="ambient-sound" loop>
+        <source src="https://soundhelix.com" type="audio/mpeg"> 
+        <!-- Bạn nên thay bằng link nhạc nền kinh dị/tiếng gió rít tĩnh mịch -->
+    </audio>
+
+    <audio id="scream-sound">
+        <source src="https://google.com" type="audio/ogg">
+        <!-- Thay bằng file tiếng hét (scream) cực đại của bạn -->
+    </audio>
+
+    <script>
+        const body = document.body;
+        const hint = document.getElementById('hint');
+        const overlay = document.getElementById('darkness-overlay');
+        const flame = document.getElementById('candle-flame');
+        const jumpscare = document.getElementById('jumpscare');
+        
+        const ambientSound = document.getElementById('ambient-sound');
+        const screamSound = document.getElementById('scream-sound');
+
+        let started = false;
+
+        body.addEventListener('click', () => {
+            if (started) return;
+            started = true;
+
+            // 1. Ẩn dòng chữ hướng dẫn
+            hint.style.opacity = '0';
+
+            // 2. Bật nhạc nền rùng rợn âm lượng nhỏ tăng sự hồi hộp
+            ambientSound.volume = 0.4;
+            ambientSound.play().catch(() => console.log("Cần tương tác mạnh hơn để phát âm thanh"));
+
+            // 3. Kích hoạt hiệu ứng nến tắt dần (15 giây)
+            // Bóng tối bao phủ hoàn toàn
+            overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.98)'; 
+            // Ngọn lửa nhỏ lại và mờ đi
+            flame.style.transform = 'scale(0.05)';
+            flame.style.opacity = '0';
+
+            // 4. Chờ nến tắt hẳn (sau 15 giây) + 1.5 giây im lặng tuyệt đối trước khi dọa
+            setTimeout(() => {
+                ambientSound.pause(); // Nhạc nền tắt đột ngột tạo khoảng lặng đáng sợ
+                
+                setTimeout(() => {
+                    triggerJumpscare();
+                }, 1500); 
+
+            }, 15000); 
+        });
+
+        function triggerJumpscare() {
+            // Hiển thị khung ảnh ma
+            jumpscare.style.display = 'flex';
+            
+            // Bật tiếng hét cực đại
+            screamSound.volume = 1.0;
+            screamSound.play();
+
+            // Hiệu ứng flash màn hình chớp tắt liên tục tăng độ kinh dị
+            setInterval(() => {
+                jumpscare.style.opacity = jumpscare.style.opacity === '0' ? '1' : '0';
+            }, 30);
+        }
+    </script>
+</body>
+</html>
